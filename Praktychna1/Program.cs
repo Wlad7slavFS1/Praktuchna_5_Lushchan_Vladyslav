@@ -187,30 +187,40 @@ class Program
         Console.WriteLine("Видалено.");
     }
 
+    // ПР №5: Перероблено вивід під List<Person> з використанням поліморфізму
     static void ShowAllStudents()
     {
-        foreach (var s in myGroup.GetAllStudents()) Console.WriteLine(s.GetInfo());
+        Console.WriteLine("\n=== ПОВНИЙ СПИСОК ЧЛЕНІВ УНІВЕРСИТЕТУ (ПОЛІМОРФІЗМ) ===");
+        foreach (var m in myGroup.GetAllMembers())
+        {
+            // ПОЛІМОРФІЗМ: викличеться GetInfo() конкретного підкласу
+            Console.WriteLine(m.GetInfo());
+        }
     }
 
     static void SearchStudent()
     {
-        Console.Write("Ключове слово: "); string k = Console.ReadLine();
-        foreach (var s in myGroup.GetAllStudents().Where(x => x.ContainsKeyword(k)))
-            Console.WriteLine(s.GetInfo());
+        Console.Write("Ключове слово для пошуку: "); string k = Console.ReadLine();
+        // Працюємо через GetAllMembers() для поліморфного пошуку
+        foreach (var m in myGroup.GetAllMembers().Where(x => x.FullName.Contains(k, StringComparison.OrdinalIgnoreCase) || (x.Notes != null && x.Notes.Contains(k, StringComparison.OrdinalIgnoreCase))))
+        {
+            Console.WriteLine(m.GetInfo());
+        }
     }
 
     static void CompareTwoStudents()
     {
+        // Використовуємо наш новий метод, який повертає відфільтрованих студентів
         var students = myGroup.GetAllStudents();
-        if (students.Count < 2) { Console.WriteLine("Треба мінімум 2 студенти."); return; }
+        if (students.Count < 2) { Console.WriteLine("Треба мінімум 2 студенти в системі."); return; }
 
         Student s1 = students[0];
         Student s2 = students[1];
 
         Console.WriteLine($"Порівняння {s1.FullName} та {s2.FullName}:");
-        Console.WriteLine($"s1 > s2: {s1 > s2}"); // Використання оператора [cite: 49]
+        Console.WriteLine($"s1 > s2: {s1 > s2}");
         Console.WriteLine($"s1 == s2: {s1 == s2}");
-        Console.WriteLine(s1 + s2); // Командний профіль [cite: 14]
+        Console.WriteLine(s1 + s2);
     }
 
     static void TestVector()
