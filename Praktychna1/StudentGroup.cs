@@ -15,23 +15,36 @@ namespace Praktychna1
         public string Specialization { get; set; }
         public int Course { get; set; }
 
-        // ПР №5: Змінено на List<Person> для реалізації поліморфної колекції
+        // ПР №5: Колекція зберігає Person (які успадковують UniversityMember)
         private List<Person> _members = new List<Person>();
 
         private PortMatrix _portMatrix = new PortMatrix();
         private PortLogger _logger = new PortLogger();
 
-        // Працюємо через OfType<Student>(), щоб статистика рахувалася лише для студентів
         public int GroupSize => _members.Count;
         public double AverageGroupGrade => _members.OfType<Student>().Any()
             ? _members.OfType<Student>().Average(s => s.AverageGrade)
             : 0;
 
-        // --- Методи управління (ПР №5) ---
+        // --- Методи управління (ПР №5: Адаптація під ТЗ) ---
 
-        public void AddMember(Person p) => _members.Add(p);
+        /// <summary>
+        /// Додає будь-якого члена університету до групи (Вимога ПР №5)
+        /// </summary>
+        
+        public void AddMember(UniversityMember member)
+        {
+            if (member == null) throw new ArgumentNullException(nameof(member));
 
-        // Залишаємо для сумісності з Program.cs
+            // Оскільки внутрішня колекція побудована на List<Person>, 
+            // виконуємо безпечне приведення типів
+            if (member is Person person)
+            {
+                _members.Add(person);
+            }
+        }
+
+        // Залишаємо для сумісності зі старим кодом у Program.cs
         public void AddStudent(Student s) => AddMember(s);
 
         public void RemoveStudent(string recordBookNumber) =>
@@ -39,12 +52,26 @@ namespace Praktychna1
 
         public List<Person> GetAllMembers() => _members;
 
-        // ПР №5: Метод для отримання списку саме студентів із загальної колекції осіб
-        public List<Student> GetAllStudents()
+        /// <summary>
+        /// ПР №5: Generic-метод для отримання відфільтрованого списку за типом
+        /// </summary>
+        
+        public List<T> GetMembersByType<T>() where T : Person
         {
-            // OfType<Student>() автоматично вибере зі списку _members тих, 
-            // хто є Student або його нащадком (ExcellentStudent і т.д.)
-            return _members.OfType<Student>().ToList();
+            return _members.OfType<T>().ToList();
+        }
+
+        // Переписуємо старий метод через новий Generic-метод для чистоти коду
+        public List<Student> GetAllStudents() => GetMembersByType<Student>();
+
+        /// <summary>
+        /// ПР №5: Розрахунок загального стипендіального фонду групи
+        /// </summary>
+        
+        public decimal GetTotalScholarship()
+        {
+            // Завдяки поліморфізму викликається CalculateScholarship() конкретного підкласу
+            return _members.Sum(m => m.CalculateScholarship());
         }
 
         // ПР №4-5: Оператор + (Поліморфне об'єднання)
@@ -65,7 +92,7 @@ namespace Praktychna1
 
         public void AssignStudentToPort(string recordBook, int row, int col)
         {
-            var student = _members.OfType<Student>().FirstOrDefault(s => s.RecordBookNumber == recordBook);
+            var student = GetMembersByType<Student>().FirstOrDefault(s => s.RecordBookNumber == recordBook);
             if (student == null) throw new Exception("Студента не знайдено");
 
             _portMatrix.OpenPort(row, col);
@@ -74,7 +101,7 @@ namespace Praktychna1
 
         public void SimulateLab(string recordBook, int labNumber, byte grade)
         {
-            var student = _members.OfType<Student>().FirstOrDefault(s => s.RecordBookNumber == recordBook);
+            var student = GetMembersByType<Student>().FirstOrDefault(s => s.RecordBookNumber == recordBook);
             if (student != null)
             {
                 student.AddLabGrade(labNumber, grade);
@@ -93,8 +120,8 @@ namespace Praktychna1
             sb.AppendFormat("Загальна кількість осіб: {0}\n", GroupSize);
             sb.AppendFormat("Середній рейтинг студентів: {0:F2}\n", AverageGroupGrade);
 
-            double labAvg = _members.OfType<Student>().Any()
-                ? _members.OfType<Student>().Average(s => s.GetAverageLabGrade())
+            double labAvg = GetMembersByType<Student>().Any()
+                ? GetMembersByType<Student>().Average(s => s.GetAverageLabGrade())
                 : 0;
             sb.AppendFormat("Сер. бал за лабораторні: {0:F2}\n", labAvg);
 
@@ -121,7 +148,6 @@ namespace Praktychna1
 
             foreach (var member in results)
             {
-                // Поліморфний виклик GetInfo()
                 sb.AppendLine(member.GetInfo());
             }
             return sb.ToString();
@@ -182,7 +208,7 @@ namespace Praktychna1
 
         public Student BestStudent()
         {
-            var studentsOnly = _members.OfType<Student>().ToList();
+            var studentsOnly = GetMembersByType<Student>();
             if (!studentsOnly.Any()) return null;
 
             Student best = studentsOnly[0];
