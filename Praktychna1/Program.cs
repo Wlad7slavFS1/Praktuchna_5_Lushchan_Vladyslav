@@ -262,7 +262,7 @@ class Program
         // 2. Створюємо студента через конструктор (ПР №5), передаючи всі необхідні дані
         var testStudent = new Student(
             "Лущан Владислав",             // fullName
-            new DateTime(2007, 5, 20),      // dateOfBirth
+            new DateTime(2007, 10, 26),      // dateOfBirth
             "vlad@college.edu.ua",         // personalEmail
             "99999999",                    // recordBookNumber
             95.0,                          // averageGrade
@@ -309,45 +309,77 @@ class Program
     {
         try
         {
-            Console.WriteLine("\nОберіть тип студента:");
+            Console.WriteLine("\nОберіть особу для додавання:");
             Console.WriteLine("1. Відмінник (ExcellentStudent)");
             Console.WriteLine("2. Іноземний студент (ForeignStudent)");
             Console.WriteLine("3. Працюючий студент (WorkingStudent)");
             Console.WriteLine("4. Випускник (GraduateStudent - Sealed)");
+            Console.WriteLine("5. Асистент (Assistant)");
+            Console.WriteLine("6. Професор (Professor - Sealed)");
             Console.Write("Ваш вибір: ");
             string typeChoice = Console.ReadLine();
 
+            // Загальні поля для абсолютно всіх людей (базовий клас Person)
             Console.Write("ПІБ: "); string name = Console.ReadLine();
-            Console.Write("№ заліковки (8 цифр): "); string id = Console.ReadLine();
             Console.Write("Email: "); string email = Console.ReadLine();
 
             switch (typeChoice)
             {
                 case "1":
+                    Console.Write("№ заліковки (8 цифр): "); string id1 = Console.ReadLine();
                     Console.Write("Президентська надбавка (грн): "); decimal bonus = decimal.Parse(Console.ReadLine());
-                    var es = new ExcellentStudent(name, DateTime.Now.AddYears(-19), email, id, 95.5, StudentStatus.Active, bonus);
+                    var es = new ExcellentStudent(name, DateTime.Now.AddYears(-19), email, id1, 95.5, StudentStatus.Active, bonus);
                     myGroup.AddMember(es);
+                    Console.WriteLine("\nСтудента-відмінника успішно додано!");
                     break;
+
                 case "2":
+                    Console.Write("№ заліковки (8 цифр): "); string id2 = Console.ReadLine();
                     Console.Write("Країна походження: "); string country = Console.ReadLine();
-                    var fs = new ForeignStudent(name, DateTime.Now.AddYears(-20), email, id, 75.0, StudentStatus.Active, country, DateTime.Now.AddYears(1));
+                    var fs = new ForeignStudent(name, DateTime.Now.AddYears(-20), email, id2, 75.0, StudentStatus.Active, country, DateTime.Now.AddYears(1));
                     myGroup.AddMember(fs);
+                    Console.WriteLine("\nІноземного студента успішно додано!");
                     break;
+
                 case "3":
+                    Console.Write("№ заліковки (8 цифр): "); string id3 = Console.ReadLine();
                     Console.Write("Посада/Місце роботи: "); string job = Console.ReadLine();
-                    var ws = new WorkingStudent(name, DateTime.Now.AddYears(-21), email, id, 68.4, StudentStatus.Active, job);
+                    var ws = new WorkingStudent(name, DateTime.Now.AddYears(-21), email, id3, 68.4, StudentStatus.Active, job);
                     myGroup.AddMember(ws);
+                    Console.WriteLine("\nПрацюючого студента успішно додано!");
                     break;
+
                 case "4":
+                    Console.Write("№ заліковки (8 цифр): "); string id4 = Console.ReadLine();
                     Console.Write("Тема дипломної роботи: "); string thesis = Console.ReadLine();
-                    var gs = new GraduateStudent(name, DateTime.Now.AddYears(-22), email, id, 88.0, StudentStatus.Active, thesis);
+                    var gs = new GraduateStudent(name, DateTime.Now.AddYears(-22), email, id4, 88.0, StudentStatus.Active, thesis);
                     myGroup.AddMember(gs);
+                    Console.WriteLine("\nСтудента-випускника успішно додано!");
                     break;
+
+                case "5": // Індивідуальний Варіант 1
+                    Console.Write("Кафедра: "); string depAst = Console.ReadLine();
+                    Console.Write("Ставка (грн): "); decimal salaryAst = decimal.Parse(Console.ReadLine());
+                    Console.Write("ПІБ куратора/ментора: "); string mentor = Console.ReadLine();
+                    var ast = new Assistant(name, DateTime.Now.AddYears(-25), email, depAst, salaryAst, mentor);
+                    myGroup.AddMember(ast);
+                    Console.WriteLine("\nАсистента успішно додано до штату!");
+                    break;
+
+                case "6": // Індивідуальний Варіант 1
+                    Console.Write("Кафедра: "); string depProf = Console.ReadLine();
+                    Console.Write("Ставка (грн): "); decimal salaryProf = decimal.Parse(Console.ReadLine());
+                    Console.Write("Вчене звання (напр. Доктор наук): "); string degree = Console.ReadLine();
+                    Console.Write("Надбавка за звання (грн): "); decimal bonusProf = decimal.Parse(Console.ReadLine());
+                    var prof = new Professor(name, DateTime.Now.AddYears(-45), email, depProf, salaryProf, degree, bonusProf);
+                    myGroup.AddMember(prof);
+                    Console.WriteLine("\nПрофесора успішно додано до штату!");
+                    break;
+
                 default:
                     Console.WriteLine("Невірний вибір.");
                     return;
             }
-            Console.WriteLine("\nСпецифічного студента успішно додано!");
         }
         catch (Exception e)
         {
