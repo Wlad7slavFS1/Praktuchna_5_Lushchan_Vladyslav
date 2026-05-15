@@ -53,6 +53,11 @@ class Program
             menuBuilder.AppendLine("22. Продемонструвати роботу з GradePoint");
             menuBuilder.AppendLine("23. Знайти найкращого студента (BestStudent)");
             menuBuilder.AppendLine("24. Продемонструвати індивідуальний варіант (Complex)");
+            // --- НОВІ ПУНКТИ ПР №5 (Вимога методички) ---
+            menuBuilder.AppendLine("25. Додати специфічного студента (Відмінник/Іноземець/Працюючий/Випускник)");
+            menuBuilder.AppendLine("26. Розрахувати та вивести стипендію для всіх (GetTotalScholarship)");
+            menuBuilder.AppendLine("27. Показати інформацію про конкретний тип студентів (Generic)");
+            menuBuilder.AppendLine("28. Тестування ієрархії та викликів base/override (Метод Enroll)");
             menuBuilder.AppendLine("0.  Вийти");
             menuBuilder.Append("Виберіть дію: ");
 
@@ -120,6 +125,10 @@ class Program
                     Console.WriteLine(best != null ? $"Найкращий: {best.GetInfo()}" : "Порожньо.");
                     break;
                 case "24": TestComplexNumbers(); break;
+                case "25": AddSpecificStudent(); break; // Новий метод
+                case "26": ShowScholarshipReport(); break; // Новий метод
+                case "27": ShowSpecificTypeMembers(); break; // Новий метод
+                case "28": TestHierarchyEnrollment(); break; // Новий метод
                 default: Console.WriteLine("Невірно."); break;
             }
         }
@@ -294,5 +303,106 @@ class Program
         Console.WriteLine($"Явне приведення (Модуль числа c1): {modulus}");
 
         Console.WriteLine($"Перевірка рівності (c1 == c2): {c1 == c2}");
+    }
+    // ПР №5: Метод для створення різних типів студентів (п. 26 завдання)
+    static void AddSpecificStudent()
+    {
+        try
+        {
+            Console.WriteLine("\nОберіть тип студента:");
+            Console.WriteLine("1. Відмінник (ExcellentStudent)");
+            Console.WriteLine("2. Іноземний студент (ForeignStudent)");
+            Console.WriteLine("3. Працюючий студент (WorkingStudent)");
+            Console.WriteLine("4. Випускник (GraduateStudent - Sealed)");
+            Console.Write("Ваш вибір: ");
+            string typeChoice = Console.ReadLine();
+
+            Console.Write("ПІБ: "); string name = Console.ReadLine();
+            Console.Write("№ заліковки (8 цифр): "); string id = Console.ReadLine();
+            Console.Write("Email: "); string email = Console.ReadLine();
+
+            switch (typeChoice)
+            {
+                case "1":
+                    Console.Write("Президентська надбавка (грн): "); decimal bonus = decimal.Parse(Console.ReadLine());
+                    var es = new ExcellentStudent(name, DateTime.Now.AddYears(-19), email, id, 95.5, StudentStatus.Active, bonus);
+                    myGroup.AddMember(es);
+                    break;
+                case "2":
+                    Console.Write("Країна походження: "); string country = Console.ReadLine();
+                    var fs = new ForeignStudent(name, DateTime.Now.AddYears(-20), email, id, 75.0, StudentStatus.Active, country, DateTime.Now.AddYears(1));
+                    myGroup.AddMember(fs);
+                    break;
+                case "3":
+                    Console.Write("Посада/Місце роботи: "); string job = Console.ReadLine();
+                    var ws = new WorkingStudent(name, DateTime.Now.AddYears(-21), email, id, 68.4, StudentStatus.Active, job);
+                    myGroup.AddMember(ws);
+                    break;
+                case "4":
+                    Console.Write("Тема дипломної роботи: "); string thesis = Console.ReadLine();
+                    var gs = new GraduateStudent(name, DateTime.Now.AddYears(-22), email, id, 88.0, StudentStatus.Active, thesis);
+                    myGroup.AddMember(gs);
+                    break;
+                default:
+                    Console.WriteLine("Невірний вибір.");
+                    return;
+            }
+            Console.WriteLine("\nСпецифічного студента успішно додано!");
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine($"Помилка створення: {e.Message}");
+        }
+    }
+
+    // ПР №5: Виклик методу підрахунку загального стипендіального фонду (п. 28 завдання)
+    static void ShowScholarshipReport()
+    {
+        Console.WriteLine("\n=== ВІДОМІСТЬ НАРАХУВАННЯ СТИПЕНДІЙ ===");
+        foreach (var m in myGroup.GetAllMembers())
+        {
+            decimal sch = m.CalculateScholarship();
+            if (sch > 0)
+            {
+                Console.WriteLine($"{m.FullName} | Стипендія: {sch} грн. (Класс: {m.GetType().Name})");
+            }
+        }
+        Console.WriteLine($"----------------------------------------");
+        Console.WriteLine($"ЗАГАЛЬНИЙ СТИПЕНДІАЛЬНИЙ ФОНД ГРУПИ: {myGroup.GetTotalScholarship()} грн.");
+    }
+
+    // ПР №5: Тестування Generic-методу з класу StudentGroup (п. 29 завдання)
+    static void ShowSpecificTypeMembers()
+    {
+        Console.WriteLine("\nЯкий тип відобразити?");
+        Console.WriteLine("1. Тільки відмінників (ExcellentStudent)");
+        Console.WriteLine("2. Тільки іноземців (ForeignStudent)");
+        Console.Write("Вибір: ");
+        string subChoice = Console.ReadLine();
+
+        if (subChoice == "1")
+        {
+            var excellents = myGroup.GetMembersByType<ExcellentStudent>();
+            Console.WriteLine($"\nЗнайдено відмінників: {excellents.Count}");
+            foreach (var e in excellents) Console.WriteLine($"{e.FullName} | Бонус: {e.PresidentialScholarshipBonus} грн.");
+        }
+        else if (subChoice == "2")
+        {
+            var foreigners = myGroup.GetMembersByType<ForeignStudent>();
+            Console.WriteLine($"\nЗнайдено іноземних студентів: {foreigners.Count}");
+            foreach (var f in foreigners) Console.WriteLine($"{f.FullName} | Країна: {f.CountryOfOrigin}");
+        }
+    }
+
+    // ПР №5: Тест ланцюжка base/override через метод Enroll() (п. 30 завдання)
+    static void TestHierarchyEnrollment()
+    {
+        Console.WriteLine("\n--- ТЕСТУВАННЯ ДИНАМІЧНОГО ЗВ'ЯЗУВАННЯ (Метод Enroll) ---");
+        foreach (var m in myGroup.GetAllMembers())
+        {
+            Console.WriteLine($"Об'єкт класу: {m.GetType().Name}");
+            m.Enroll(); // Динамічний поліморфний виклик
+            Console.WriteLine(new string('-', 45));
+        }
     }
 }
